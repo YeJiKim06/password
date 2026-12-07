@@ -39,7 +39,7 @@
                 </div>
                 <div class="strength-meta">
                     <span id="strengthText">보안 강도: 매우 강함</span>
-                    <span id="entropyText">128 bits</span>
+                    <span id="entropyText">12자 · 78 bits</span>
                 </div>
 
                 <div class="primary-actions">
@@ -65,23 +65,35 @@
             <section class="card">
                 <h2 class="section-title">사이트 규칙 프리셋</h2>
                 <div class="preset-grid" id="presetGrid">
-                    <button type="button" class="preset-chip active" data-preset="standard">표준 권장 (16자)</button>
+                    <button type="button" class="preset-chip active" data-preset="standard">표준 권장 (12~16자)</button>
                     <button type="button" class="preset-chip" data-preset="gov">정부24 / 공공기관</button>
                     <button type="button" class="preset-chip" data-preset="bank">금융권 / 은행</button>
                     <button type="button" class="preset-chip" data-preset="naver">네이버 / 카카오</button>
                     <button type="button" class="preset-chip" data-preset="aws">AWS / 클라우드</button>
                     <button type="button" class="preset-chip" data-preset="pin">간편 PIN (6자리)</button>
                 </div>
-                <p id="presetDesc" class="preset-desc">대소문자, 숫자, 일반 특수문자를 모두 포함하는 가장 안전한 기본 설정입니다.</p>
+                <p id="presetDesc" class="preset-desc">12~16자 범위 내에서 대소문자, 숫자, 일반 특수문자를 무작위 길이로 생성합니다.</p>
             </section>
 
-            <!-- 길이 및 기본 문자 조합 -->
+            <!-- 비밀번호 길이 범위 및 기본 문자 조합 -->
             <section class="card">
                 <div class="slider-header">
-                    <h2 class="section-title">비밀번호 길이</h2>
-                    <span id="lengthValue" class="length-badge">16자</span>
+                    <h2 class="section-title">비밀번호 길이 범위</h2>
+                    <span id="lengthRangeBadge" class="length-badge">12자 ~ 16자</span>
                 </div>
-                <input type="range" id="lengthSlider" min="4" max="32" value="16" class="range-slider">
+
+                <!-- 듀얼 레인지 슬라이더 -->
+                <div class="dual-slider-wrapper">
+                    <div class="slider-track-bg"></div>
+                    <div id="sliderTrackActive" class="slider-track-active"></div>
+                    <input type="range" id="minLengthSlider" min="4" max="32" value="12" class="dual-range" aria-label="최소 길이">
+                    <input type="range" id="maxLengthSlider" min="4" max="32" value="16" class="dual-range" aria-label="최대 길이">
+                </div>
+                <div class="slider-scale-labels">
+                    <span>최소 4자</span>
+                    <span>고정 길이를 원하면 양쪽 핸들을 겹치세요</span>
+                    <span>최대 32자</span>
+                </div>
 
                 <div class="toggle-list">
                     <label class="toggle-item">
@@ -172,7 +184,6 @@
                 사이트명(또는 아이디)을 입력하고 저장을 누르면 <strong>Apple 암호</strong> 또는 <strong>Google 비밀번호 관리자</strong>의 저장 팝업이 호출됩니다.
             </p>
 
-            <!-- 브라우저 비밀번호 저장 트리거용 표준 Form -->
             <form id="credentialSaveForm" action="#saved" method="post">
                 <div class="form-group">
                     <label for="accountUsername">사이트 이름 또는 아이디/이메일</label>
@@ -208,7 +219,6 @@
         </div>
     </div>
 
-    <!-- 토스트 알림 -->
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
     <script src="script.js"></script>
