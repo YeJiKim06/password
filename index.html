@@ -3,86 +3,137 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <meta name="theme-color" content="#0f172a">
-    <title>PassCraft - 사이트별 맞춤형 비밀번호 생성기</title>
+    <meta name="theme-color" content="#FAF7F2">
+    <title>PassCraft — 나만의 비밀번호 키링</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
     <div class="app-container">
+        <!-- 상단 브랜드 헤더 -->
         <header class="app-header">
             <div class="brand">
-                <svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-                    <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-                </svg>
-                <h1>PassCraft</h1>
+                <div class="brand-logo" aria-hidden="true">
+                    <svg viewBox="0 0 28 28" fill="none">
+                        <rect x="2" y="2" width="24" height="24" rx="8" fill="#FF7A59"/>
+                        <circle cx="14" cy="11.5" r="3.2" stroke="#FFFDF9" stroke-width="2.4"/>
+                        <path d="M14 14.5V20.5M14 18H17" stroke="#FFFDF9" stroke-width="2.4" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <div class="brand-text">
+                    <h1>PassCraft</h1>
+                    <p>기기 안에서만 조용히 구워지는 암호</p>
+                </div>
             </div>
-            <span class="security-badge">100% 로컬 생성 · 서버 전송 없음</span>
+            <div class="local-pill" title="서버로 전송되지 않습니다">
+                <span class="dot"></span>
+                <span>오프라인 안전</span>
+            </div>
         </header>
 
         <main class="main-content">
-            <!-- 생성된 비밀번호 표시 카드 -->
-            <section class="card result-card">
-                <div class="password-display-wrapper">
+            <!-- 메인 비밀번호 티켓 카드 -->
+            <section class="ticket-card">
+                <div class="ticket-top">
+                    <span class="ticket-label">NEW KEY</span>
+                    <!-- 인터랙티브 열쇠 마스코트 -->
+                    <div id="mascotCharm" class="mascot-charm" aria-hidden="true">
+                        <div class="charm-ring"></div>
+                        <div class="charm-body">
+                            <div class="charm-eyes">
+                                <span class="eye"></span>
+                                <span class="eye"></span>
+                            </div>
+                            <div class="charm-cheeks">
+                                <span></span>
+                                <span></span>
+                            </div>
+                            <div class="charm-mouth"></div>
+                        </div>
+                        <div class="charm-teeth"></div>
+                    </div>
+                </div>
+
+                <div class="password-box">
                     <input type="text" id="generatedPassword" class="password-output" readonly aria-label="생성된 비밀번호">
-                    <button type="button" id="refreshBtn" class="icon-btn" title="새로 생성" aria-label="새 비밀번호 생성">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <polyline points="23 4 23 10 17 10"></polyline>
-                            <polyline points="1 20 1 14 7 14"></polyline>
-                            <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+                    <button type="button" id="refreshBtn" class="tactile-icon-btn" title="다시 뽑기" aria-label="새 비밀번호 생성">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+                            <path d="M3 3v5h5"></path>
+                            <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"></path>
+                            <path d="M16 16h5v5"></path>
                         </svg>
                     </button>
                 </div>
 
-                <div class="strength-bar-container">
-                    <div id="strengthBar" class="strength-bar"></div>
-                </div>
-                <div class="strength-meta">
-                    <span id="strengthText">보안 강도: 매우 강함</span>
-                    <span id="entropyText">12자 · 78 bits</span>
+                <!-- 보안 강도 게이지 -->
+                <div class="strength-area">
+                    <div class="strength-track">
+                        <div id="strengthBar" class="strength-fill"></div>
+                    </div>
+                    <div class="strength-info">
+                        <span id="strengthText" class="strength-badge">튼튼한 열쇠</span>
+                        <span id="entropyText" class="length-info">14자 · 91 bits</span>
+                    </div>
                 </div>
 
+                <div class="ticket-divider" aria-hidden="true">
+                    <span class="notch left"></span>
+                    <span class="dashed-line"></span>
+                    <span class="notch right"></span>
+                </div>
+
+                <!-- 하단 메인 액션 버튼 -->
                 <div class="primary-actions">
-                    <button type="button" id="copyBtn" class="btn btn-primary">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-                            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-                        </svg>
+                    <button type="button" id="copyBtn" class="tactile-btn btn-coral">
                         <span>비밀번호 복사</span>
                     </button>
-                    <button type="button" id="openSaveModalBtn" class="btn btn-secondary">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
-                            <polyline points="17 21 17 13 7 13 7 21"></polyline>
-                            <polyline points="7 3 7 8 15 8"></polyline>
-                        </svg>
-                        <span>기기 암호에 저장</span>
+                    <button type="button" id="openSaveModalBtn" class="tactile-btn btn-cream">
+                        <span>암호 앱에 저장</span>
                     </button>
                 </div>
             </section>
 
-            <!-- 사이트 프리셋 선택 -->
+            <!-- 사이트 규칙 프리셋 -->
             <section class="card">
-                <h2 class="section-title">사이트 규칙 프리셋</h2>
-                <div class="preset-grid" id="presetGrid">
-                    <button type="button" class="preset-chip active" data-preset="standard">표준 권장 (12~16자)</button>
-                    <button type="button" class="preset-chip" data-preset="gov">정부24 / 공공기관</button>
-                    <button type="button" class="preset-chip" data-preset="bank">금융권 / 은행</button>
-                    <button type="button" class="preset-chip" data-preset="naver">네이버 / 카카오</button>
-                    <button type="button" class="preset-chip" data-preset="aws">AWS / 클라우드</button>
-                    <button type="button" class="preset-chip" data-preset="pin">간편 PIN (6자리)</button>
+                <div class="card-head">
+                    <h2 class="section-title">어디에 쓸 비밀번호인가요?</h2>
                 </div>
-                <p id="presetDesc" class="preset-desc">12~16자 범위 내에서 대소문자, 숫자, 일반 특수문자를 무작위 길이로 생성합니다.</p>
+                <div class="preset-grid" id="presetGrid">
+                    <button type="button" class="preset-chip active" data-preset="standard">
+                        <span class="chip-tag">기본</span>
+                        <span class="chip-name">표준 권장 12~16자</span>
+                    </button>
+                    <button type="button" class="preset-chip" data-preset="gov">
+                        <span class="chip-tag">공공</span>
+                        <span class="chip-name">정부24 · 공공기관</span>
+                    </button>
+                    <button type="button" class="preset-chip" data-preset="bank">
+                        <span class="chip-tag">금융</span>
+                        <span class="chip-name">은행 · 증권사</span>
+                    </button>
+                    <button type="button" class="preset-chip" data-preset="naver">
+                        <span class="chip-tag">포털</span>
+                        <span class="chip-name">네이버 · 카카오</span>
+                    </button>
+                    <button type="button" class="preset-chip" data-preset="aws">
+                        <span class="chip-tag">개발</span>
+                        <span class="chip-name">AWS · 클라우드</span>
+                    </button>
+                    <button type="button" class="preset-chip" data-preset="pin">
+                        <span class="chip-tag">숫자</span>
+                        <span class="chip-name">간편 6자리 PIN</span>
+                    </button>
+                </div>
+                <p id="presetDesc" class="preset-note">12~16자 범위 내에서 대소문자, 숫자, 일반 특수문자를 무작위 길이로 조합해요.</p>
             </section>
 
-            <!-- 비밀번호 길이 범위 및 기본 문자 조합 -->
+            <!-- 비밀번호 길이 범위 & 기본 구성 -->
             <section class="card">
                 <div class="slider-header">
-                    <h2 class="section-title">비밀번호 길이 범위</h2>
-                    <span id="lengthRangeBadge" class="length-badge">12자 ~ 16자</span>
+                    <h2 class="section-title">글자 수 범위</h2>
+                    <span id="lengthRangeBadge" class="range-pill">12자 ~ 16자</span>
                 </div>
 
-                <!-- 듀얼 레인지 슬라이더 -->
                 <div class="dual-slider-wrapper">
                     <div class="slider-track-bg"></div>
                     <div id="sliderTrackActive" class="slider-track-active"></div>
@@ -90,80 +141,88 @@
                     <input type="range" id="maxLengthSlider" min="4" max="32" value="16" class="dual-range" aria-label="최대 길이">
                 </div>
                 <div class="slider-scale-labels">
-                    <span>최소 4자</span>
-                    <span>고정 길이를 원하면 양쪽 핸들을 겹치세요</span>
-                    <span>최대 32자</span>
+                    <span>4자</span>
+                    <span>양쪽 동그라미를 겹치면 고정 길이</span>
+                    <span>32자</span>
                 </div>
 
-                <div class="toggle-list">
-                    <label class="toggle-item">
-                        <span>영문 대문자 (A-Z)</span>
+                <div class="char-type-grid">
+                    <label class="type-pill-toggle">
                         <input type="checkbox" id="optUpper" checked>
-                        <span class="switch"></span>
+                        <span class="pill-box">
+                            <strong>ABC</strong>
+                            <small>대문자</small>
+                        </span>
                     </label>
-                    <label class="toggle-item">
-                        <span>영문 소문자 (a-z)</span>
+                    <label class="type-pill-toggle">
                         <input type="checkbox" id="optLower" checked>
-                        <span class="switch"></span>
+                        <span class="pill-box">
+                            <strong>abc</strong>
+                            <small>소문자</small>
+                        </span>
                     </label>
-                    <label class="toggle-item">
-                        <span>숫자 (0-9)</span>
+                    <label class="type-pill-toggle">
                         <input type="checkbox" id="optNumber" checked>
-                        <span class="switch"></span>
+                        <span class="pill-box">
+                            <strong>123</strong>
+                            <small>숫자</small>
+                        </span>
                     </label>
-                    <label class="toggle-item">
-                        <span>특수문자 포함</span>
+                    <label class="type-pill-toggle">
                         <input type="checkbox" id="optSpecial" checked>
-                        <span class="switch"></span>
+                        <span class="pill-box">
+                            <strong>!@#</strong>
+                            <small>특수문자</small>
+                        </span>
                     </label>
                 </div>
             </section>
 
-            <!-- 허용 특수문자 개별 커스텀 -->
+            <!-- 특수문자 키캡 보드 -->
             <section class="card" id="specialCharsSection">
                 <div class="section-header-row">
-                    <h2 class="section-title">허용 특수문자 선택</h2>
+                    <h2 class="section-title">허용할 특수문자 키캡</h2>
                     <div class="mini-actions">
-                        <button type="button" id="selectAllSymbols" class="text-btn">전체선택</button>
-                        <button type="button" id="selectSafeSymbols" class="text-btn">안전기호만</button>
+                        <button type="button" id="selectSafeSymbols" class="mini-pill-btn">안전기호만</button>
+                        <button type="button" id="selectAllSymbols" class="mini-pill-btn">전체선택</button>
                     </div>
                 </div>
-                <p class="helper-text">사이트에서 금지하는 기호(예: &lt;, &gt;, \, &quot;)를 눌러 제외하세요.</p>
+                <p class="helper-text">사이트에서 안 받아주는 기호는 눌러서 꺼두세요.</p>
                 <div id="symbolGrid" class="symbol-grid"></div>
             </section>
 
-            <!-- 까다로운 사이트 제약 조건 -->
+            <!-- 까다로운 사이트 규칙 -->
             <section class="card">
-                <h2 class="section-title">세부 제약 조건 (한국 사이트 대응)</h2>
+                <h2 class="section-title">까다로운 사이트 규칙 필터</h2>
                 <div class="toggle-list">
                     <label class="toggle-item">
                         <div class="toggle-label-group">
-                            <span>영문자로 시작하기</span>
-                            <small>첫 글자가 숫자나 특수문자인 경우를 차단합니다.</small>
+                            <span>영문자로 첫 글자 시작</span>
+                            <small>숫자나 특수문자로 시작하면 막히는 곳용</small>
                         </div>
                         <input type="checkbox" id="ruleStartLetter">
                         <span class="switch"></span>
                     </label>
                     <label class="toggle-item">
                         <div class="toggle-label-group">
-                            <span>동일 문자 3회 연속 금지</span>
-                            <small>예: aaa, 111, !!! 패턴 방지</small>
+                            <span>같은 글자 3번 연속 금지</span>
+                            <small>aaa, 111 같은 반복 패턴을 걸러내요</small>
                         </div>
                         <input type="checkbox" id="ruleNoRepeat" checked>
                         <span class="switch"></span>
                     </label>
                     <label class="toggle-item">
                         <div class="toggle-label-group">
-                            <span>연속된 숫자·문자열 금지</span>
-                            <small>예: 123, 987, abc, qwe 패턴 방지</small>
+                            <span>이어지는 숫자·키보드 배열 금지</span>
+                            <small>123, 987, abc, qwe 순서를 피해요</small>
                         </div>
                         <input type="checkbox" id="ruleNoSequence" checked>
                         <span class="switch"></span>
                     </label>
                     <label class="toggle-item">
                         <div class="toggle-label-group">
-                            <span>헷갈리는 문자 제외</span>
-                            <small>O, 0, I, l, 1 등 육안 구분이 어려운 문자 제외</small>
+                            <span>헷갈리는 모양 빼기</span>
+                            <small>O와 0, I와 l과 1처럼 닮은 글자를 제외해요</small>
                         </div>
                         <input type="checkbox" id="ruleNoAmbiguous">
                         <span class="switch"></span>
@@ -173,31 +232,32 @@
         </main>
     </div>
 
-    <!-- Apple 암호 / Chrome 비밀번호 관리자 저장 모달 -->
+    <!-- Apple 암호 / Chrome 비밀번호 관리자 저장 시트 -->
     <div id="saveModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
         <div class="modal-sheet">
+            <div class="sheet-handle" aria-hidden="true"></div>
             <div class="modal-header">
-                <h3 id="modalTitle">기기 암호 관리자에 저장</h3>
+                <h3 id="modalTitle">기기 암호 앱에 바로 등록</h3>
                 <button type="button" id="closeSaveModalBtn" class="close-btn" aria-label="닫기">&times;</button>
             </div>
             <p class="modal-desc">
-                사이트명(또는 아이디)을 입력하고 저장을 누르면 <strong>Apple 암호</strong> 또는 <strong>Google 비밀번호 관리자</strong>의 저장 팝업이 호출됩니다.
+                사이트명이나 아이디를 적고 아래 버튼을 누르면 <strong>Apple 암호</strong> 또는 <strong>Google 비밀번호 관리자</strong> 저장 창이 뜹니다.
             </p>
 
             <form id="credentialSaveForm" action="#saved" method="post">
                 <div class="form-group">
-                    <label for="accountUsername">사이트 이름 또는 아이디/이메일</label>
+                    <label for="accountUsername">사이트 이름 또는 아이디</label>
                     <input
                         type="text"
                         id="accountUsername"
                         name="username"
                         autocomplete="username"
-                        placeholder="예: naver.com (honggildong)"
+                        placeholder="예: naver.com (my_id)"
                         required
                     >
                 </div>
                 <div class="form-group">
-                    <label for="accountPassword">생성된 비밀번호</label>
+                    <label for="accountPassword">방금 만든 비밀번호</label>
                     <input
                         type="password"
                         id="accountPassword"
@@ -207,14 +267,14 @@
                         required
                     >
                 </div>
-                <button type="submit" class="btn btn-primary btn-full">
-                    브라우저 암호 저장 팝업 띄우기
+                <button type="submit" class="tactile-btn btn-coral btn-full">
+                    브라우저 암호 저장 창 띄우기
                 </button>
             </form>
 
             <div id="saveResultNotice" class="save-notice hidden">
-                <p><strong>저장 요청이 전송되었습니다!</strong></p>
-                <p>화면 상단 또는 하단에 표시된 브라우저의 <strong>[암호 저장]</strong> 버튼을 눌러 완료해 주세요. (HTTPS 환경에서 정상 동작합니다.)</p>
+                <p><strong>저장 신호를 보냈어요!</strong></p>
+                <p>브라우저 상단이나 하단에 뜬 <strong>[암호 저장]</strong> 팝업을 눌러 마무리해 주세요. (HTTPS 주소에서 동작해요)</p>
             </div>
         </div>
     </div>
