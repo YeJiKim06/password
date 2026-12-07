@@ -255,12 +255,12 @@ body {
     border-radius: var(--radius-sm);
 }
 
-/* 슬라이더 */
+/* 듀얼 범위 슬라이더 */
 .slider-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 10px;
+    margin-bottom: 14px;
 }
 
 .slider-header .section-title {
@@ -272,16 +272,80 @@ body {
     color: #ffffff;
     font-size: 0.85rem;
     font-weight: 700;
-    padding: 3px 10px;
+    padding: 3px 12px;
     border-radius: 999px;
 }
 
-.range-slider {
+.dual-slider-wrapper {
+    position: relative;
+    width: 100%;
+    height: 32px;
+    display: flex;
+    align-items: center;
+}
+
+.slider-track-bg {
+    position: absolute;
     width: 100%;
     height: 6px;
-    accent-color: var(--blue-primary);
-    margin-bottom: 18px;
+    background-color: var(--border-color);
+    border-radius: 999px;
+}
+
+.slider-track-active {
+    position: absolute;
+    height: 6px;
+    background-color: var(--blue-primary);
+    border-radius: 999px;
+}
+
+.dual-range {
+    position: absolute;
+    width: 100%;
+    background: none;
+    pointer-events: none;
+    -webkit-appearance: none;
+    appearance: none;
+    margin: 0;
+}
+
+.dual-range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    pointer-events: auto;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background-color: #ffffff;
+    border: 3px solid var(--blue-primary);
+    box-shadow: 0 2px 5px rgba(15, 23, 42, 0.2);
     cursor: pointer;
+    transition: transform 0.1s;
+}
+
+.dual-range::-webkit-slider-thumb:active {
+    transform: scale(1.12);
+    background-color: var(--blue-light);
+}
+
+.dual-range::-moz-range-thumb {
+    pointer-events: auto;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background-color: #ffffff;
+    border: 3px solid var(--blue-primary);
+    box-shadow: 0 2px 5px rgba(15, 23, 42, 0.2);
+    cursor: pointer;
+}
+
+.slider-scale-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    margin-top: 2px;
+    margin-bottom: 18px;
 }
 
 /* 토글 스위치 리스트 */
@@ -486,7 +550,6 @@ body {
     color: var(--navy-dark);
 }
 
-/* 모바일 iOS Safari 자동 줌 방지를 위해 16px 고정 */
 .form-group input {
     width: 100%;
     padding: 12px 14px;
