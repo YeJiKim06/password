@@ -7,7 +7,6 @@ document.addEventListener("DOMContentLoaded", () => {
         "?", "/", "~", "`"
     ];
 
-    // 한국 웹사이트에서 거의 막지 않는 안전한 특수문자 집합
     const SAFE_SYMBOLS = ["!", "@", "#", "$", "%", "^", "&", "*", "_", "-", "+", "="];
 
     const CHAR_SETS = {
@@ -20,8 +19,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const PRESETS = {
         standard: {
-            desc: "대소문자, 숫자, 일반 특수문자를 모두 포함하는 가장 안전한 기본 설정입니다.",
-            length: 16,
+            desc: "12~16자 범위 내에서 대소문자, 숫자, 일반 특수문자를 무작위 길이로 생성합니다.",
+            minLength: 12,
+            maxLength: 16,
             upper: true,
             lower: true,
             number: true,
@@ -33,8 +33,9 @@ document.addEventListener("DOMContentLoaded", () => {
             noAmbiguous: false
         },
         gov: {
-            desc: "정부24/공공기관 스타일: 10~15자, 영문 시작 권장, 일부 특수문자(< > \\ ' \" ;) 제외 규칙입니다.",
-            length: 12,
+            desc: "정부24/공공기관 스타일: 10~15자 범위, 영문 시작 필수, 금지 특수문자(< > \\ ' \" ;) 제외 규칙입니다.",
+            minLength: 10,
+            maxLength: 15,
             upper: true,
             lower: true,
             number: true,
@@ -46,8 +47,9 @@ document.addEventListener("DOMContentLoaded", () => {
             noAmbiguous: false
         },
         bank: {
-            desc: "국내 은행/증권사 스타일: 10~12자, 동일/연속 문자 엄격 제한, 호환 특수문자만 허용합니다.",
-            length: 12,
+            desc: "국내 은행/증권사 스타일: 10~12자 범위, 동일/연속 문자 엄격 제한, 호환 특수문자만 허용합니다.",
+            minLength: 10,
+            maxLength: 12,
             upper: false,
             lower: true,
             number: true,
@@ -59,8 +61,9 @@ document.addEventListener("DOMContentLoaded", () => {
             noAmbiguous: true
         },
         naver: {
-            desc: "네이버/카카오/국내 포털 스타일: 12~16자, 대소문자+숫자+특수문자 조합입니다.",
-            length: 14,
+            desc: "네이버/카카오/국내 포털 스타일: 12~16자 범위, 대소문자+숫자+특수문자 조합입니다.",
+            minLength: 12,
+            maxLength: 16,
             upper: true,
             lower: true,
             number: true,
@@ -72,8 +75,9 @@ document.addEventListener("DOMContentLoaded", () => {
             noAmbiguous: false
         },
         aws: {
-            desc: "AWS IAM / 클라우드 콘솔 스타일: 20자 이상, 전체 특수문자 풀을 활용하는 고강도 설정입니다.",
-            length: 20,
+            desc: "AWS IAM / 클라우드 콘솔 스타일: 20~28자 범위, 전체 특수문자 풀을 활용하는 고강도 설정입니다.",
+            minLength: 20,
+            maxLength: 28,
             upper: true,
             lower: true,
             number: true,
@@ -85,8 +89,9 @@ document.addEventListener("DOMContentLoaded", () => {
             noAmbiguous: false
         },
         pin: {
-            desc: "간편결제/기기 잠금용 6자리 숫자 PIN (연속 및 반복 숫자 제외).",
-            length: 6,
+            desc: "간편결제/기기 잠금용 6자리 고정 숫자 PIN (연속 및 반복 숫자 제외).",
+            minLength: 6,
+            maxLength: 6,
             upper: false,
             lower: false,
             number: true,
@@ -111,8 +116,11 @@ document.addEventListener("DOMContentLoaded", () => {
     const presetGrid = document.getElementById("presetGrid");
     const presetDesc = document.getElementById("presetDesc");
 
-    const lengthSlider = document.getElementById("lengthSlider");
-    const lengthValue = document.getElementById("lengthValue");
+    const minLengthSlider = document.getElementById("minLengthSlider");
+    const maxLengthSlider = document.getElementById("maxLengthSlider");
+    const sliderTrackActive = document.getElementById("sliderTrackActive");
+    const lengthRangeBadge = document.getElementById("lengthRangeBadge");
+
     const optUpper = document.getElementById("optUpper");
     const optLower = document.getElementById("optLower");
     const optNumber = document.getElementById("optNumber");
@@ -140,11 +148,17 @@ document.addEventListener("DOMContentLoaded", () => {
     let activeSymbols = new Set(SAFE_SYMBOLS);
     let toastTimer = null;
 
-    // 암호학적 난수 추출 함수
+    // 암호학적 난수 추출 함수 (0 이상 max 미만)
     function getSecureRandomInt(max) {
         const array = new Uint32Array(1);
         window.crypto.getRandomValues(array);
         return array[0] % max;
+    }
+
+    // 범위 내 무작위 정수 추출 (min 이상 max 이하)
+    function getSecureRandomRange(min, max) {
+        if (min >= max) return min;
+        return min + getSecureRandomInt(max - min + 1);
     }
 
     function pickRandomChar(str) {
@@ -157,6 +171,45 @@ document.addEventListener("DOMContentLoaded", () => {
             [arr[i], arr[j]] = [arr[j], arr[i]];
         }
         return arr;
+    }
+
+    // 듀얼 슬라이더 UI 및 배지 동기화
+    function updateRangeUI(movedHandle) {
+        let minVal = parseInt(minLengthSlider.value, 10);
+        let maxVal = parseInt(maxLengthSlider.value, 10);
+
+        if (minVal > maxVal) {
+            if (movedHandle === "min") {
+                maxVal = minVal;
+                maxLengthSlider.value = maxVal;
+            } else {
+                minVal = maxVal;
+                minLengthSlider.value = minVal;
+            }
+        }
+
+        // 두 핸들이 최댓값(32)에서 겹칠 때 최소 핸들을 조작할 수 있도록 z-index 조정
+        if (minVal >= 30) {
+            minLengthSlider.style.zIndex = 4;
+            maxLengthSlider.style.zIndex = 3;
+        } else {
+            minLengthSlider.style.zIndex = 3;
+            maxLengthSlider.style.zIndex = 4;
+        }
+
+        const sliderMin = parseInt(minLengthSlider.min, 10);
+        const sliderMax = parseInt(minLengthSlider.max, 10);
+        const leftPercent = ((minVal - sliderMin) / (sliderMax - sliderMin)) * 100;
+        const rightPercent = ((maxVal - sliderMin) / (sliderMax - sliderMin)) * 100;
+
+        sliderTrackActive.style.left = `${leftPercent}%`;
+        sliderTrackActive.style.width = `${rightPercent - leftPercent}%`;
+
+        if (minVal === maxVal) {
+            lengthRangeBadge.textContent = `${minVal}자 (고정)`;
+        } else {
+            lengthRangeBadge.textContent = `${minVal}자 ~ ${maxVal}자`;
+        }
     }
 
     // 특수문자 버튼 그리드 초기화
@@ -195,7 +248,6 @@ document.addEventListener("DOMContentLoaded", () => {
             const c2 = lowerPwd.charCodeAt(i + 1);
             const c3 = lowerPwd.charCodeAt(i + 2);
 
-            // 오름차순(123, abc) 또는 내림차순(321, cba)
             if ((c2 - c1 === 1 && c3 - c2 === 1) || (c1 - c2 === 1 && c2 - c3 === 1)) {
                 return true;
             }
@@ -218,7 +270,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // 비밀번호 생성 핵심 로직
     function generatePassword() {
-        const length = parseInt(lengthSlider.value, 10);
+        const minLen = parseInt(minLengthSlider.value, 10);
+        const maxLen = parseInt(maxLengthSlider.value, 10);
+        const targetLength = getSecureRandomRange(minLen, maxLen);
+
         const useUpper = optUpper.checked;
         const useLower = optLower.checked;
         const useNumber = optNumber.checked;
@@ -242,7 +297,6 @@ document.addEventListener("DOMContentLoaded", () => {
         if (useNumber && numberPool.length) pools.push(numberPool);
         if (useSpecial && specialPool.length) pools.push(specialPool);
 
-        // 아무 옵션도 체크되지 않은 경우 소문자 기본 활성화
         if (pools.length === 0) {
             optLower.checked = true;
             pools.push(lowerPool);
@@ -257,20 +311,18 @@ document.addEventListener("DOMContentLoaded", () => {
         for (let attempt = 0; attempt < maxAttempts; attempt++) {
             const chars = [];
 
-            // 각 활성화된 문자군에서 최소 1글자 보장
             pools.forEach((pool) => {
-                if (chars.length < length) {
+                if (chars.length < targetLength) {
                     chars.push(pickRandomChar(pool));
                 }
             });
 
-            while (chars.length < length) {
+            while (chars.length < targetLength) {
                 chars.push(pickRandomChar(fullPool));
             }
 
             shuffleArray(chars);
 
-            // 첫 글자 영문 시작 규칙 적용
             if (ruleStartLetter.checked && letterPool.length > 0) {
                 if (!letterPool.includes(chars[0])) {
                     const letterIdx = chars.findIndex((ch) => letterPool.includes(ch));
@@ -299,10 +351,10 @@ document.addEventListener("DOMContentLoaded", () => {
         updateStrengthMeter(bestCandidate, fullPool.length);
     }
 
-    // 엔트로피 및 보안 강도 업데이트
+    // 생성된 실제 길이 및 엔트로피 업데이트
     function updateStrengthMeter(password, poolSize) {
         const entropy = Math.round(password.length * Math.log2(Math.max(poolSize, 1)));
-        entropyText.textContent = `${entropy} bits`;
+        entropyText.textContent = `생성 길이: ${password.length}자 · ${entropy} bits`;
 
         let label = "매우 강함";
         let color = "var(--success)";
@@ -332,8 +384,10 @@ document.addEventListener("DOMContentLoaded", () => {
         const config = PRESETS[presetKey];
         if (!config) return;
 
-        lengthSlider.value = config.length;
-        lengthValue.textContent = `${config.length}자`;
+        minLengthSlider.value = config.minLength;
+        maxLengthSlider.value = config.maxLength;
+        updateRangeUI("max");
+
         optUpper.checked = config.upper;
         optLower.checked = config.lower;
         optNumber.checked = config.number;
@@ -355,7 +409,6 @@ document.addEventListener("DOMContentLoaded", () => {
         generatePassword();
     }
 
-    // 토스트 메시지 표시
     function showToast(message) {
         toastEl.textContent = message;
         toastEl.classList.add("show");
@@ -389,8 +442,13 @@ document.addEventListener("DOMContentLoaded", () => {
         applyPreset(chip.dataset.preset);
     });
 
-    lengthSlider.addEventListener("input", () => {
-        lengthValue.textContent = `${lengthSlider.value}자`;
+    minLengthSlider.addEventListener("input", () => {
+        updateRangeUI("min");
+        generatePassword();
+    });
+
+    maxLengthSlider.addEventListener("input", () => {
+        updateRangeUI("max");
         generatePassword();
     });
 
@@ -431,16 +489,13 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     });
 
-    // 브라우저 비밀번호 저장 배너 트리거
     credentialSaveForm.addEventListener("submit", (e) => {
         e.preventDefault();
 
-        // History API로 URL 상태를 변경해 브라우저가 폼 제출 및 페이지 전환으로 인식하도록 유도
         if (window.history && window.history.pushState) {
             window.history.pushState({ saved: true }, "", "#credential-saved");
         }
 
-        // Credential Management API 지원 브라우저(Chrome/Android 등) 추가 호출
         if (window.PasswordCredential && navigator.credentials) {
             try {
                 const cred = new window.PasswordCredential({
@@ -450,7 +505,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 });
                 navigator.credentials.store(cred).catch(() => {});
             } catch (err) {
-                // 미지원 환경(iOS Safari 등)은 표준 form 제출 및 URL 전환으로 처리됨
+                // iOS Safari 등 미지원 환경 폴백
             }
         }
 
